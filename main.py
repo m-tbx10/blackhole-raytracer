@@ -1,8 +1,9 @@
 import numpy as np
+import time
 from PIL import Image
 
-WIDTH = 400
-HEIGHT = 300    
+WIDTH = 1600
+HEIGHT = 1200    
 
 STRENGTH = 0.3
 DT = 0.05
@@ -47,7 +48,9 @@ hit = np.zeros((HEIGHT, WIDTH), dtype=bool)
 
 disk = np.zeros_like(hit, dtype=bool)
 
+disk_r = np.zeros((HEIGHT, WIDTH))
 
+time_before = time.perf_counter()
 
 for step in range(0, 301):
     arrow = -pos
@@ -61,20 +64,45 @@ for step in range(0, 301):
     y_after = pos[..., 1]
     along_floor = np.sqrt(pos[..., 0]**2 + pos[..., 2]**2)
     hit = hit | ((distance[..., 0] < 1) & ~disk)
-    disk = disk | (((y_before * y_after < 0) & ((along_floor > INNER) & (along_floor < OUTER))) & ~hit)
-     
-square_x = np.floor(vel[..., 0] * 8)
-square_y = np.floor(vel[..., 1] * 8)
+    new_disk = (((y_before * y_after < 0) & ((along_floor > INNER) & (along_floor < OUTER))) & ~disk) & ~hit
+    disk = disk | new_disk
+    disk_r[new_disk] = along_floor[new_disk]
+
+time_after = time.perf_counter()
+
+print(time_after - time_before)
+
+t = (disk_r - INNER) / (OUTER - INNER)
+t = np.clip(t, 0, 1)
+
+hot_col = np.array([255, 240, 200])
+dark_col = np.array([180, 40, 10])
+
+t_new = t[:,:, np.newaxis]
+
+blend = hot_col * (1-t_new) + dark_col * (t_new)
+
+sx = np.floor(vel[..., 0] * 150)
+sy = np.floor(vel[..., 1] * 150)
 
 
+rand = (np.sin(sx * 12.9898 + sy * 78.233) * 43758.5453 ) % 1
 
+stars = rand > 0.995
 
-sum_square = (square_x + square_y) % 2
+arr[:] = [5, 5, 15]
 
-arr[sum_square == 1] = [220, 220, 220]
-arr[sum_square == 0] = 40 
+arr[stars] = 255
 
-arr[disk] = [255, 150, 50]
+# square_x = np.floor(vel[..., 0] * 8)
+# square_y = np.floor(vel[..., 1] * 8)
+
+# sum_square = (square_x + square_y) % 2
+
+# arr[sum_square == 1] = [220, 220, 220]
+# arr[sum_square == 0] = 40 
+
+arr[disk] = blend[disk]
 
 arr[hit] = 0
 
