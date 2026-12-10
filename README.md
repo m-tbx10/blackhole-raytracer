@@ -3,6 +3,8 @@
 A black hole ray tracer in Python and NumPy. *One line on why you built it,
 e.g. after my pygame orbit sim, I wanted to see real light bending in 3D.*
 
+![blackhole](out.png)
+
 ## How it works
 1. *One beam of light per pixel, fired from a camera*
 2. *Gravity pulls each beam towards the hole every step, so light bends*
