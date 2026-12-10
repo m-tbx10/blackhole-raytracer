@@ -1,7 +1,6 @@
 # Blackhole Raytracer
 
-A black hole ray tracer in Python and NumPy. *One line on why you built it,
-e.g. after my pygame orbit sim, I wanted to see real light bending in 3D.*
+A black hole ray tracer in Python and NumPy.
 
 ![blackhole](out.png)
 
